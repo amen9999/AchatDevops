@@ -1,5 +1,7 @@
 # 🚀 Achat DevOps — Chaîne CI/CD Complète
 
+> Projet d'équipe réalisé dans le cadre du module **DevOps** à SESAME, à partir du dépôt commun [ADEMABESSI/Achat-Devops](https://github.com/ADEMABESSI/Achat-Devops).
+>
 > Industrialisation, automatisation et sécurisation d'une application Spring Boot via une chaîne CI/CD complète.
 
 ![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins&logoColor=white)
@@ -64,14 +66,15 @@
 ### 1. Cloner le projet
 
 ```bash
-git clone https://github.com/ADEMABESSI/Achat-Devops.git
-cd Achat-Devops
+git clone https://github.com/amen9999/AchatDevops.git
+cd AchatDevops
 ```
 
-### 2. Builder l'application
+### 2. Builder l'application et son image
 
 ```bash
-mvn clean package -DskipTests
+mvn clean package
+docker build -f docker/Dockerfile -t achat:1.0.0 .
 ```
 
 ### 3. Lancer tous les services avec Docker Compose
@@ -94,6 +97,7 @@ xxxx           mysql:5.7                0.0.0.0:3306->3306/tcp
 xxxx           prom/prometheus          0.0.0.0:9090->9090/tcp
 xxxx           grafana/grafana          0.0.0.0:3000->3000/tcp
 xxxx           prom/node-exporter       0.0.0.0:9100->9100/tcp
+xxxx           mailhog/mailhog          0.0.0.0:1025->1025/tcp, 0.0.0.0:8025->8025/tcp
 ```
 
 ---
@@ -102,26 +106,26 @@ xxxx           prom/node-exporter       0.0.0.0:9100->9100/tcp
 
 | Service | URL | Credentials |
 |---|---|---|
-| **Application** | http://172.17.0.1:8082 | — |
+| **Application** | http://172.17.0.1:8082/SpringMVC | — |
 | **Jenkins** | http://172.17.0.1:8080 | admin / (configuré) |
-| **SonarQube** | http://172.17.0.1:9000 | admin / admin |
-| **Nexus** | http://172.17.0.1:8081 | admin / admin123 |
+| **SonarQube** | http://172.17.0.1:9000 | à définir au premier démarrage |
+| **Nexus** | http://172.17.0.1:8081 | à définir au premier démarrage |
 | **Grafana** | http://172.17.0.1:3000 | admin / admin |
 | **Prometheus** | http://172.17.0.1:9090 | — |
-| **Métriques App** | http://172.17.0.1:8082/actuator/prometheus | — |
+| **Métriques App** | http://172.17.0.1:8082/SpringMVC/actuator/prometheus | — |
 
 ---
 
 ## 🔄 Pipeline Jenkins
 
-Le pipeline contient **12 stages** automatisés :
+Le pipeline contient **13 stages** automatisés :
 
 ```
 Checkout SCM
     ↓
-Vérifier Dockerfile
-    ↓
 Tool Install (Maven + Java)
+    ↓
+Vérifier Dockerfile
     ↓
 Build (mvn clean package)
     ↓
@@ -265,14 +269,14 @@ Obtenir une clé NVD gratuite : https://nvd.nist.gov/developers/request-an-api-k
 
 ### Résumé des vulnérabilités (Trivy)
 
+Résultats d'un scan fait avant le passage à Spring Boot 2.7.18, la version actuelle du `pom.xml`.
+
 | Sévérité | Nombre | Principaux composants |
 |---|---|---|
 | 🔴 CRITICAL | 6 | Tomcat 9.0.50, Spring4Shell, spring-web |
 | 🟠 HIGH | 37 | Logback, Jackson, Hibernate, SnakeYaml |
 | 🟡 MEDIUM | 36 | MySQL connector, Tomcat, Spring |
 | 🟢 LOW | 9 | Tomcat, Spring context |
-
-**Recommandation principale :** Mettre à jour Spring Boot vers 2.7.18+ corrige ~70% des CVE.
 
 ### Jenkins Credentials configurés
 
@@ -287,7 +291,7 @@ Obtenir une clé NVD gratuite : https://nvd.nist.gov/developers/request-an-api-k
 ## 📁 Structure du projet
 
 ```
-Achat-Devops/
+AchatDevops/
 ├── docker/
 │   └── Dockerfile              # Image Docker de l'application
 ├── monitoring/
