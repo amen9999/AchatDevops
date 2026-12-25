@@ -3,7 +3,7 @@
 ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![SonarQube](https://img.shields.io/badge/SonarQube-4E9BCD?logo=sonarqube&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-2.7-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
 
@@ -12,7 +12,7 @@ contrôles de qualité, de sécurité et supervision.
 
 > Projet d'équipe réalisé dans le cadre du module DevOps à SESAME.
 
-- **Build et tests :** Maven compile l'application et lance les tests JUnit.
+- **Build et tests :** Maven compile l'application et lance 32 tests JUnit (services, requêtes à la base et API complète).
 - **Qualité :** SonarQube analyse le code.
 - **Sécurité :** OWASP Dependency-Check examine les dépendances, Trivy examine l'image Docker.
 - **Livraison :** le JAR est publié dans Nexus, puis placé dans l'image Docker.
@@ -55,6 +55,12 @@ Le fichier `.env` est ignoré par Git : les mots de passe MySQL ne sont jamais d
 
 ## Pipeline Jenkins
 
+![Exécution complète du pipeline dans Jenkins](docs/images/pipeline-jenkins.png)
+
+Exécution complète du 25 décembre 2026, sur un Jenkins temporaire avec SonarQube et Nexus. La base de failles
+d'OWASP avait été téléchargée à l'avance.
+
+
 Le [`Jenkinsfile`](Jenkinsfile) attend cette configuration dans Jenkins :
 
 | Élément | Nom |
@@ -69,18 +75,18 @@ la version dans `pom.xml` et dans le paramètre `APP_VERSION` : Nexus garde le J
 
 ## Vulnérabilités
 
-Scans Trivy de l'image Docker, avant et après la mise à jour des bibliothèques et des paquets système
-(25 décembre 2026) :
+Scans Trivy de l'image Docker, avant et après le passage à Spring Boot 4.2 et la mise à jour des paquets
+système (25 décembre 2026) :
 
-| Sévérité | Avant | Après | Composants restants |
+| Sévérité | Avant | Après | Principaux composants corrigés |
 |---|---|---|---|
-| 🔴 CRITICAL | 13 | 5 | Spring Boot, Spring |
-| 🟠 HIGH | 65 | 12 | Spring, Spring Boot, Micrometer |
-| 🟡 MEDIUM | 66 | 18 | Spring, Logback |
-| 🟢 LOW | 27 | 9 | Spring, Logback |
+| 🔴 CRITICAL | 13 | 0 | Tomcat, Spring, Spring Boot |
+| 🟠 HIGH | 65 | 0 | Tomcat, Jackson, Spring, paquets Alpine |
+| 🟡 MEDIUM | 66 | 0 | Tomcat, Spring, Jackson, paquets Alpine |
+| 🟢 LOW | 27 | 0 | Tomcat, Logback, paquets Alpine |
 
-Les failles restantes demandent une nouvelle version majeure de Spring Boot : la branche 2.7 ne reçoit plus de
-correctifs publics.
+OWASP signale aussi 2 failles (1 HIGH, 1 MEDIUM) dans DOMPurify, une bibliothèque JavaScript incluse dans Swagger UI,
+qui n'a pas encore de version corrigée. De nouvelles failles sont publiées régulièrement : le pipeline refait l'analyse à chaque exécution.
 
 ## Structure
 
