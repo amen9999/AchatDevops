@@ -5,7 +5,7 @@ RUN apk upgrade --no-cache
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-ARG JAR_FILE=achat-1.1.jar
+ARG JAR_FILE=achat-2.0.jar
 ARG APP_PORT=8082
 
 ENV APP_PORT=${APP_PORT}
