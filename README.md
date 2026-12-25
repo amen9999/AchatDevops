@@ -66,6 +66,17 @@ Le [`Jenkinsfile`](Jenkinsfile) attend cette configuration dans Jenkins :
 Au lancement, indiquez l'adresse de Nexus dans le paramètre `NEXUS_IP`. Pour livrer une nouvelle version, changez
 la version dans `pom.xml` et dans le paramètre `APP_VERSION` : Nexus garde le JAR d'une version déjà publiée.
 
+## Vulnérabilités
+
+Résultat du scan Trivy de l'image du 25 décembre 2026, avec Spring Boot 2.7.18 :
+
+| Sévérité | Nombre | Principaux composants |
+|---|---|---|
+| 🔴 CRITICAL | 13 | Tomcat 9.0.83, Spring |
+| 🟠 HIGH | 65 | Tomcat, Spring, Jackson, paquets Alpine |
+| 🟡 MEDIUM | 66 | Spring, Tomcat, Jackson, SnakeYAML |
+| 🟢 LOW | 27 | OpenSSL, Tomcat, Logback |
+
 ## Structure
 
 ```text
@@ -77,3 +88,12 @@ la version dans `pom.xml` et dans le paramètre `APP_VERSION` : Nexus garde le J
 ├── src/                 # Code et tests de l'application
 └── pom.xml
 ```
+
+## Équipe
+
+| Rôle | Responsabilité |
+|---|---|
+| Product Owner | Priorités du backlog, validation des livrables |
+| Scrum Master | Facilitation, suivi de l'avancement |
+| Développeur DevOps | Pipeline Jenkins, Docker, supervision |
+| Développeur Sécurité | OWASP, Trivy, rapport de sécurité |
