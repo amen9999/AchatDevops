@@ -1,9 +1,7 @@
-version: "3.8"
-
 services:
 
   mysqldb:
-    image: mysql:5.7
+    image: mysql:8.4
     container_name: mysqldb
     restart: always
     environment:
@@ -16,7 +14,7 @@ services:
     volumes:
       - db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h localhost -u root"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping -h 127.0.0.1 -u root"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -25,7 +23,7 @@ services:
       - app-network
 
   app-achat:
-    image: achat:1.0.0
+    image: ${IMAGE_NAME:-achat:1.0.0}
     container_name: app-achat
     restart: always
     ports:

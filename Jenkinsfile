@@ -7,11 +7,12 @@ pipeline {
     }
 
     parameters {
+        string(name: 'GIT_BRANCH',    defaultValue: 'main',         description: 'Branche a construire')
         string(name: 'VM_IP',         defaultValue: '',             description: 'IP de la VM Jenkins/Docker')
         string(name: 'NEXUS_IP',      defaultValue: '',             description: 'IP du serveur Nexus')
         string(name: 'NEXUS_PORT',    defaultValue: '8081',         description: 'Port de Nexus')
         string(name: 'APP_NAME',      defaultValue: 'achat',        description: 'Nom de l application')
-        string(name: 'APP_VERSION',   defaultValue: '1.1',          description: 'Version du JAR')
+        string(name: 'APP_VERSION',   defaultValue: '2.0',          description: 'Version du JAR')
         string(name: 'GROUP_ID_PATH', defaultValue: 'tn/esprit/rh', description: 'Chemin groupId dans Nexus')
         string(name: 'APP_PORT',      defaultValue: '8082',         description: 'Port de l application')
         string(name: 'IMAGE_TAG',     defaultValue: '1.0.0',        description: 'Tag de l image Docker')
@@ -26,7 +27,7 @@ pipeline {
 
         stage('Checkout SCM') {
             steps {
-                git branch: 'main',
+                git branch: params.GIT_BRANCH,
                     url: 'https://github.com/amen9999/AchatDevops.git'
             }
         }
@@ -63,6 +64,11 @@ pipeline {
             steps {
                 sh 'mvn test'
             }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
         }
 
         stage('OWASP Dependency Check') {
@@ -71,13 +77,14 @@ pipeline {
             credentialsId: 'nvd-api-key',  // ← mets l'ID exact ici
             variable: 'NVD_API_KEY'
         )]) {
-            sh """
-                mvn org.owasp:dependency-check-maven:check \
-                    -DnvdApiKey=\${NVD_API_KEY} \
-                    -DfailBuildOnCVSS=11 \
-                    -Dformat=HTML \
-                    || echo "⚠️ Vulnérabilités détectées - on continue"
-            """
+            // Le rapport n'arrete pas le pipeline, mais une analyse en erreur le marque instable
+            catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                sh """
+                    mvn org.owasp:dependency-check-maven:check \
+                        -DnvdApiKey=\${NVD_API_KEY} \
+                        -DfailBuildOnCVSS=11
+                """
+            }
         }
     }
     post {
@@ -100,7 +107,7 @@ pipeline {
                         credentialsId: 'sonar-token',
                         variable: 'SONAR_TOKEN'
                     )]) {
-                        sh 'mvn sonar:sonar -Dsonar.login=$SONAR_TOKEN'
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.token=$SONAR_TOKEN'
                     }
                 }
             }
@@ -204,7 +211,7 @@ EOF
               --skip-version-check \
               --severity HIGH,CRITICAL \
               --exit-code 0 \
-              achat:1.0.0
+              $IMAGE_NAME
         '''
     }
 }
@@ -216,9 +223,9 @@ EOF
                 ]) {
                     sh '''
                         docker compose down --remove-orphans || true
-                        docker compose up -d
+                        # Attend que MySQL et l'application repondent
+                        docker compose up -d --wait --wait-timeout 180
                         echo "Application deployee !"
-                        sleep 15
                         docker ps
                     '''
                 }
