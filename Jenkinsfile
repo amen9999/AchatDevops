@@ -210,13 +210,18 @@ EOF
 }
         stage('Deploy with Docker Compose') {
             steps {
-                sh '''
-                    docker compose down --remove-orphans || true
-                    docker compose up -d
-                    echo "Application deployee !"
-                    sleep 15
-                    docker ps
-                '''
+                withCredentials([
+                    string(credentialsId: 'mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD'),
+                    string(credentialsId: 'mysql-password', variable: 'MYSQL_PASSWORD')
+                ]) {
+                    sh '''
+                        docker compose down --remove-orphans || true
+                        docker compose up -d
+                        echo "Application deployee !"
+                        sleep 15
+                        docker ps
+                    '''
+                }
             }
         }
     }

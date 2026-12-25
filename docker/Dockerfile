@@ -1,5 +1,8 @@
 FROM eclipse-temurin:17-jre-alpine
 
+# Correctifs de sécurité des paquets système
+RUN apk upgrade --no-cache
+
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 ARG JAR_FILE=achat-1.1.jar

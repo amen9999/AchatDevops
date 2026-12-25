@@ -35,6 +35,7 @@ Il faut Java 17, Maven et Docker avec Docker Compose. Jenkins n'est pas nécessa
 ```bash
 git clone https://github.com/amen9999/AchatDevops.git
 cd AchatDevops
+cp .env.example .env    # puis y choisir les deux mots de passe MySQL
 mvn clean package
 docker build -f docker/Dockerfile -t achat:1.0.0 .
 docker compose up -d
@@ -50,7 +51,7 @@ docker compose up -d
 Dans Grafana, ajoutez la source de données Prometheus `http://prometheus:9090`, puis importez les tableaux de
 bord `1860` (machine), `9964` (Jenkins) et `11378` (Spring Boot).
 
-Les mots de passe de `docker-compose.yml` sont réservés à un usage local.
+Le fichier `.env` est ignoré par Git : les mots de passe MySQL ne sont jamais dans le dépôt.
 
 ## Pipeline Jenkins
 
@@ -60,7 +61,7 @@ Le [`Jenkinsfile`](Jenkinsfile) attend cette configuration dans Jenkins :
 |---|---|
 | Outils | `maven-3.9.4`, `java-17` |
 | Serveur SonarQube | `sonarqube` |
-| Identifiants | `nexus-cred`, `sonar-token`, `nvd-api-key` |
+| Identifiants | `nexus-cred`, `sonar-token`, `nvd-api-key`, `mysql-root-password`, `mysql-password` |
 | Sur la machine | Docker et Trivy |
 
 Au lancement, indiquez l'adresse de Nexus dans le paramètre `NEXUS_IP`. Pour livrer une nouvelle version, changez
@@ -68,14 +69,18 @@ la version dans `pom.xml` et dans le paramètre `APP_VERSION` : Nexus garde le J
 
 ## Vulnérabilités
 
-Résultat du scan Trivy de l'image du 25 décembre 2026, avec Spring Boot 2.7.18 :
+Scans Trivy de l'image Docker, avant et après la mise à jour des bibliothèques et des paquets système
+(25 décembre 2026) :
 
-| Sévérité | Nombre | Principaux composants |
-|---|---|---|
-| 🔴 CRITICAL | 13 | Tomcat 9.0.83, Spring |
-| 🟠 HIGH | 65 | Tomcat, Spring, Jackson, paquets Alpine |
-| 🟡 MEDIUM | 66 | Spring, Tomcat, Jackson, SnakeYAML |
-| 🟢 LOW | 27 | OpenSSL, Tomcat, Logback |
+| Sévérité | Avant | Après | Composants restants |
+|---|---|---|---|
+| 🔴 CRITICAL | 13 | 5 | Spring Boot, Spring |
+| 🟠 HIGH | 65 | 12 | Spring, Spring Boot, Micrometer |
+| 🟡 MEDIUM | 66 | 18 | Spring, Logback |
+| 🟢 LOW | 27 | 9 | Spring, Logback |
+
+Les failles restantes demandent une nouvelle version majeure de Spring Boot : la branche 2.7 ne reçoit plus de
+correctifs publics.
 
 ## Structure
 

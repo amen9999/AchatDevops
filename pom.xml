@@ -23,6 +23,13 @@
     <!-- ================= PROPERTIES ================= -->
     <properties>
         <java.version>1.8</java.version>
+        <!-- Versions plus récentes que celles de Spring Boot 2.7.18, pour corriger des failles -->
+        <spring-framework.version>5.3.39</spring-framework.version>
+        <tomcat.version>9.0.125</tomcat.version>
+        <jackson-bom.version>2.18.13</jackson-bom.version>
+        <logback.version>1.2.13</logback.version>
+        <log4j2.version>2.25.5</log4j2.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
         <sonar.host.url>http://localhost:9000</sonar.host.url>
     </properties>
 
@@ -42,9 +49,9 @@
 
         <!-- MySQL -->
         <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.33</version>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
             <scope>runtime</scope>
         </dependency>
 
@@ -68,6 +75,12 @@
             <groupId>io.springfox</groupId>
             <artifactId>springfox-boot-starter</artifactId>
             <version>3.0.0</version>
+        </dependency>
+        <!-- Utilisé par Springfox, version corrigée -->
+        <dependency>
+            <groupId>io.github.classgraph</groupId>
+            <artifactId>classgraph</artifactId>
+            <version>4.8.199</version>
         </dependency>
              <!-- Actuator + Micrometer pour Prometheus -->
              <dependency>
