@@ -146,11 +146,15 @@ EOF
                 )]) {
                     sh '''
                         NEXUS_HTTP="http://$NEXUS_IP:$NEXUS_PORT"
+                        JAR_URL="$NEXUS_HTTP/repository/maven-releases/$GROUP_ID_PATH/$APP_NAME/$APP_VERSION/$JAR_NAME"
                         echo "=== Publication vers : $NEXUS_HTTP ==="
-                        mvn clean deploy -s settings.xml \
-                            -DskipTests \
-                            -DaltDeploymentRepository=nexus-releases::default::$NEXUS_HTTP/repository/maven-releases/ \
-                            || echo "JAR deja dans Nexus - on continue"
+                        if curl -fsI -o /dev/null -u "$NEXUS_USER:$NEXUS_PASS" "$JAR_URL"; then
+                            echo "JAR deja dans Nexus - on continue"
+                        else
+                            mvn clean deploy -s settings.xml \
+                                -DskipTests \
+                                -DaltDeploymentRepository=nexus-releases::default::$NEXUS_HTTP/repository/maven-releases/
+                        fi
                     '''
                 }
             }
