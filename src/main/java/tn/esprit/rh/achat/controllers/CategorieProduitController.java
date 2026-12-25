@@ -1,6 +1,6 @@
 package tn.esprit.rh.achat.controllers;
 
-import io.swagger.annotations.Api;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.rh.achat.entities.CategorieProduit;
@@ -9,7 +9,7 @@ import tn.esprit.rh.achat.services.ICategorieProduitService;
 import java.util.List;
 
 @RestController
-@Api(tags = "Gestion des categories Produit")
+@Tag(name = "Gestion des categories Produit")
 @RequestMapping("/categorieProduit")
 public class CategorieProduitController {
 
